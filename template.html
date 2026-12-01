@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{NAME}} — real return after all payments</title>
+<style>
+:root{--bg:#0f1117;--panel:#171a23;--panel2:#1d2130;--border:#2a2f3f;--text:#e6e8ef;--muted:#9099ac;--accent:#5b8def;--good:#3ecf8e;--bad:#ef5b6a;--amber:#e8b84b}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin:0;padding:32px 16px 64px}
+.wrap{max-width:1080px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}.sub,.desc,.note{color:var(--muted)}.sub{font-size:14px;margin-bottom:28px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:24px;overflow-x:auto}
+.panel h2{font-size:16px;margin:0 0 4px}.desc{font-size:13px;margin-bottom:14px;line-height:1.5}.note{font-size:11.5px;font-weight:400}
+.stats{display:flex;gap:16px;flex-wrap:wrap}.stat{background:var(--panel2);border-radius:8px;padding:10px 16px;min-width:150px}
+.stat .v{font-size:20px;font-weight:700}.stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--border)}
+th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}
+tr.total td{font-weight:700;background:var(--panel2)}.good{color:var(--good)}.bad{color:var(--bad)}
+.legend{font-size:13px;margin-bottom:8px;display:flex;gap:18px;flex-wrap:wrap}#chart{height:380px}
+</style></head><body><div class="wrap">
+<h1>{{NAME}}</h1>
+<div class="sub">What you have really made since {{START}}, after every payment. Prices as of {{ASOF}}; trades, charges, fees and dividends as of {{COSTSDATE}}.</div>
+<div class="panel"><div class="stats">{{STATS}}</div></div>
+<div class="panel"><h2>The maths, line by line</h2><div class="desc">Percentages are on the money put in, the same base smallcase uses. Costs take {{COSTSHARE}} of the return before costs.</div>
+<table><tr><th>Step</th><th>Amount</th><th>% of money put in</th></tr>{{BRIDGE}}</table></div>
+<div class="panel"><h2>Return since {{START}}</h2><div class="desc">Cumulative profit divided by money put in, at each day's close. This is a simple return, not a yearly rate. The index line starts at the {{START}} close and carries no costs. Payments are counted from the day they were charged. At the first close, the shares were already {{DAY1}} above their purchase prices (before costs), which affects the comparison with the index.</div>
+<div class="legend"><span style="color:#5b8def">● Before costs</span><span style="color:#3ecf8e">● After all payments</span><span style="color:#e8b84b">● Nifty Midcap 150</span></div><div id="chart"></div></div>
+<div class="panel"><h2>Where the return before costs comes from</h2><div class="desc">The gain on shares still held looks much better than the overall result, because it leaves out what was sold.</div>
+<table><tr><th>Part</th><th>Amount</th><th>% of money put in</th></tr>{{SPLIT}}</table></div>
+<div class="panel"><h2>Trading and demat charges by rebalance</h2><div class="desc">Trading charges are the gap between the day's trade values and the amount Dhan's ledger actually debited or credited. On the first day, a small estimated amount for an unrelated trade is removed. The 5 Nov row includes its repair orders.</div>
+<table><tr><th>Date</th><th>Bought</th><th>Sold</th><th>Trading charges</th><th>DP charges</th><th>Total</th></tr>{{COSTS}}</table></div>
+<div class="panel"><h2>Subscription fees</h2><div class="desc">The plan is 2.50% a year, billed monthly. The payments average {{AVGFEE}}, about {{YEARFEE}} a year or {{YEARPCT}} of today's value if they stay at this level. smallcase's billing history shows no payment for 29 July.</div>
+<table><tr><th>Paid on</th><th>Amount</th></tr>{{FEES}}</table></div>
+<div class="panel"><h2>If you sold everything today</h2><div class="desc">An illustration, not tax advice. Your other gains and losses can change the tax.</div>
+<table><tr><th>Step</th><th>Amount</th><th>% of money put in</th></tr>{{EXIT}}</table></div>
+<div class="panel"><h2>Current holdings ({{NHOLD}})</h2><div class="desc">Profit % is against average cost, before charges.</div>
+<table><tr><th>Ticker</th><th>Qty</th><th>Avg price</th><th>Cost</th><th>Weight</th><th>Current price</th><th>Profit %</th></tr>{{HOLD}}</table></div>
+<div class="desc">Only prices update automatically. A new rebalance, fee or dividend has to be added to the data files.</div>
+</div>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+const D={{CHART}};
+if(window.LightweightCharts){const el=document.getElementById('chart');
+const ch=LightweightCharts.createChart(el,{autoSize:true,layout:{background:{color:'#171a23'},textColor:'#9099ac'},grid:{vertLines:{color:'#222736'},horzLines:{color:'#222736'}},rightPriceScale:{borderColor:'#2a2f3f'},timeScale:{borderColor:'#2a2f3f'},localization:{priceFormatter:v=>(v>0?'+':'')+v.toFixed(1)+'%'}});
+[['gross','#5b8def'],['net','#3ecf8e'],['bench','#e8b84b']].forEach(([k,c])=>ch.addLineSeries({color:c,lineWidth:2}).setData(D[k]));ch.timeScale().fitContent();}
+else document.getElementById('chart').textContent='The chart library did not load.';
+</script></body></html>
