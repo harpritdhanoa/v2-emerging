@@ -12,6 +12,7 @@
 .stat .v{font-size:20px;font-weight:700}.stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
 table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--border)}
 th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}
+#hold th{cursor:pointer;user-select:none;white-space:nowrap}#hold th:hover,#hold th:focus-visible{color:var(--text)}#hold th .ar{color:var(--accent);margin-left:4px}
 tr.total td{font-weight:700;background:var(--panel2)}.good{color:var(--good)}.bad{color:var(--bad)}
 .legend{font-size:13px;margin-bottom:8px;display:flex;gap:18px;flex-wrap:wrap}#chart{height:380px}
 </style></head><body><div class="wrap">
@@ -30,10 +31,21 @@ tr.total td{font-weight:700;background:var(--panel2)}.good{color:var(--good)}.ba
 <table><tr><th>Paid on</th><th>Amount</th></tr>{{FEES}}</table></div>
 <div class="panel"><h2>If you sold everything today</h2><div class="desc">An illustration, not tax advice. Your other gains and losses can change the tax.</div>
 <table><tr><th>Step</th><th>Amount</th><th>% of money put in</th></tr>{{EXIT}}</table></div>
-<div class="panel"><h2>Current holdings ({{NHOLD}})</h2><div class="desc">Profit % is against average cost, before charges.</div>
-<table><tr><th>Ticker</th><th>Qty</th><th>Avg price</th><th>Cost</th><th>Weight</th><th>Current price</th><th>Profit %</th></tr>{{HOLD}}</table></div>
+<div class="panel"><h2>Current holdings ({{NHOLD}})</h2><div class="desc">Profit % is against average cost, before charges. Click a column header to sort, and click again to reverse. Shift-click adds a second sort column.</div>
+<table id="hold"><tr><th>Ticker</th><th>Qty</th><th>Avg price</th><th>Cost</th><th>Weight</th><th>Current price</th><th>Profit %</th></tr>{{HOLD}}</table></div>
 <div class="desc">Only prices update automatically. A new rebalance, fee or dividend has to be added to the data files.</div>
 </div>
+<script>
+// sortable holdings table (kept apart from the chart so it works even if the chart library fails)
+(()=>{const t=document.getElementById('hold'),head=[...t.rows[0].cells],rows=[...t.rows].slice(1),body=rows[0].parentNode;
+const labels=head.map(h=>h.textContent);let keys=[{i:4,dir:-1}];
+const val=(r,i)=>{const s=r.cells[i].textContent.trim();return i?parseFloat(s.replace(/[₹,%+]/g,'').replace('−','-')):s};
+const draw=()=>{[...rows].sort((a,b)=>{for(const k of keys){const x=val(a,k.i),y=val(b,k.i),c=k.i?x-y:x.localeCompare(y);if(c)return c*k.dir}return 0}).forEach(r=>body.appendChild(r));
+head.forEach((h,i)=>{const n=keys.findIndex(k=>k.i===i);h.textContent=labels[i];h.setAttribute('aria-sort',n<0?'none':keys[n].dir>0?'ascending':'descending');
+if(n>=0){const a=document.createElement('span');a.className='ar';a.textContent=(keys[n].dir>0?'▲':'▼')+(keys.length>1?n+1:'');h.appendChild(a)}})};
+const pick=(i,add)=>{const k=keys.find(k=>k.i===i);if(add){k?k.dir*=-1:keys.push({i,dir:i?-1:1})}else keys=[{i,dir:k&&keys.length===1?-k.dir:(i?-1:1)}];draw()};
+head.forEach((h,i)=>{h.tabIndex=0;h.onclick=e=>pick(i,e.shiftKey);h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i,e.shiftKey)}}});draw();})();
+</script>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 const D={{CHART}};
